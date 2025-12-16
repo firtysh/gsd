@@ -1,0 +1,23 @@
+:root {
+  --dot-size: 1px;
+  --gap-size: 20px;
+  --offset: calc(var(--gap-size) / 2);
+  --accent: var(--mantine-primary-color-filled);
+}
+
+.dotted_gradient {
+  background-image: linear-gradient(
+      var(--mantine-color-body) 60%,
+      transparent 100%
+    ),
+    radial-gradient(var(--accent) var(--dot-size), transparent var(--dot-size)),
+    radial-gradient(var(--accent) var(--dot-size), transparent var(--dot-size));
+  background-position:
+    0 0,
+    0 0,
+    var(--offset) var(--offset);
+  background-size:
+    100% 100%,
+    var(--gap-size) var(--gap-size),
+    var(--gap-size) var(--gap-size);
+}

@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              Int       @id @default(autoincrement()) // Unique identifier
+  email           String    @unique // Email address (used for login)
+  passwordHash    String? // Hashed password
+  username        String?   @unique
+  name            String
+  avatarUrl       String? // URL to user’s avatar/profile picture
+  isEmailVerified Boolean   @default(false) // Whether the user has verified their email
+  isActive        Boolean   @default(true) // Whether the user account is active
+  role            Role      @default(HUMAN) // Role-based access control
+  bio             String? // User bio or description
+  dateOfBirth     DateTime? // Optional: User's date of birth
+  phoneNumber     String?   @unique // Optional: For 2FA or contact
+  country         String?
+  lastLogin       DateTime? // Timestamp of last login
+  createdAt       DateTime  @default(now()) // Account creation timestamp
+  updatedAt       DateTime  @updatedAt // Timestamp of the last update to the user record
+
+  // Relationships
+  socialAccounts SocialAccount[] // Social accounts linked to the user (Google, Facebook, etc.)
+  sessions       Session[] // Session information (for JWTs or Session-based auth)
+  UserPreference UserPreference[]
+}
+
+enum Role {
+  CREATOR
+  ANGEL
+  HUMAN
+}
+
+model SocialAccount {
+  id         Int    @id @default(autoincrement()) // Unique identifier
+  provider   String // E.g., "google", "facebook"
+  providerId String @unique // The unique identifier from the social provider
+  userId     Int // Foreign key to the User table
+  user       User   @relation(fields: [userId], references: [id]) // Relation to User
+
+  createdAt DateTime @default(now()) // Timestamp when the social account was linked
+  updatedAt DateTime @updatedAt // Timestamp of the last update to this record
+}
+
+model Session {
+  id        Int      @id @default(autoincrement()) // Unique identifier for the session
+  userId    Int // Foreign key to the User table
+  user      User     @relation(fields: [userId], references: [id]) // Relation to User
+  token     String   @unique // JWT or session token
+  createdAt DateTime @default(now()) // When the session was created
+  expiresAt DateTime // Expiration time for the session (e.g., JWT expiration)
+  ipAddress String? // Optional: Store IP address when session is created
+}
+
+model UserPreference {
+  id                   Int      @id @default(autoincrement()) // Unique identifier
+  userId               Int // Foreign key to the User table
+  user                 User     @relation(fields: [userId], references: [id]) // Relation to User
+  theme                String   @default("light") // User’s preferred theme ("light" or "dark")
+  language             String   @default("en") // Preferred language
+  notificationsEnabled Boolean  @default(true) // Whether the user has notifications enabled
+  updatedAt            DateTime @updatedAt // Timestamp of when preferences were last updated
+}
+
+
+
+model GeneratedUsername {
+  id      Int     @id @default(autoincrement()) // Unique identifier for each username
+  username String @unique // The generated username
+  isUsed  Boolean @default(false) // Flag to indicate if the username is taken
+  createdAt DateTime @default(now()) // Timestamp when the username was generated
+  updatedAt DateTime @updatedAt // Timestamp when the record was last updated
+}
